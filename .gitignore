@@ -1,0 +1,22 @@
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+__MACOSX/
+
+# Large, reproducible MRI data. Download with scripts/download_mri.ps1.
+data/mri_archives/
+data/mri_extracted/
+
+# Trained binary artifacts are reproducible from the source code.
+models/*.joblib
+
+# Keep the representative QC montage, ignore other generated figures.
+reports/*.png
+!reports/mri_qc_montage.png
+
+# Local download process logs.
+reports/download_mri.log
+reports/download_mri.stdout.log
+reports/download_mri.stderr.log

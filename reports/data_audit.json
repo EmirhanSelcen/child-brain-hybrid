@@ -1,0 +1,45 @@
+{
+  "file": "C:\\Users\\emirh\\Documents\\Codex\\2026-10-08\\kan\\work\\child-brain-hybrid\\data\\raw\\participants.csv",
+  "sha256": "17385f682fb1214c414b0db286f4c40de404b180a4ebf8539c998bcbb77dd49f",
+  "rows": 536,
+  "columns": 25,
+  "missing_required_columns": [],
+  "duplicate_participant_ids": 0,
+  "total_missing_cells": 0,
+  "age_min": 7.5,
+  "age_max": 15.0,
+  "sets": {
+    "1": 53,
+    "2": 42,
+    "3": 132,
+    "4": 185,
+    "5": 56,
+    "6": 68
+  },
+  "sex": {
+    "male": 302,
+    "female": 234
+  },
+  "adhd": {
+    "yes": 420,
+    "no": 116
+  },
+  "sites": {
+    "US": 441,
+    "France": 95
+  },
+  "arithmetic_tests": {
+    "WJ-III": 348,
+    "CMAT": 188
+  },
+  "target_summary": {
+    "count": 536.0,
+    "mean": 1.8656716417913365e-05,
+    "std": 0.9952769771945493,
+    "min": -3.01,
+    "25%": -0.65,
+    "50%": -0.045,
+    "75%": 0.67,
+    "max": 2.49
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "rows": 536,
+  "features": [
+    "Age",
+    "TIV",
+    "Zreading",
+    "Zcomparison",
+    "ZMatrix",
+    "ZVocabulary",
+    "GMV_left_AG",
+    "GMV_left_hipp",
+    "GMV_left_IFG",
+    "GMV_left_IPS",
+    "GMV_left_MTG",
+    "GMV_right_hipp",
+    "GMV_right_IPS",
+    "Sex",
+    "ADHD"
+  ],
+  "target": "ZArithmetic",
+  "grouping": "Set",
+  "class_rule": {
+    "low": "z < -0.5",
+    "typical": "-0.5 <= z <= 0.5",
+    "high": "z > 0.5"
+  },
+  "class_counts": {
+    "typical": 196,
+    "low": 176,
+    "high": 164
+  },
+  "regression": [
+    {
+      "model": "hybrid_stacking",
+      "mae_mean": 0.6483,
+      "mae_std": 0.1123,
+      "rmse_mean": 0.7905,
+      "rmse_std": 0.1174,
+      "r2_mean": 0.3539,
+      "r2_std": 0.1885
+    },
+    {
+      "model": "random_forest",
+      "mae_mean": 0.6491,
+      "mae_std": 0.1068,
+      "rmse_mean": 0.7938,
+      "rmse_std": 0.1084,
+      "r2_mean": 0.3503,
+      "r2_std": 0.1744
+    },
+    {
+      "model": "ridge",
+      "mae_mean": 0.6714,
+      "mae_std": 0.0656,
+      "rmse_mean": 0.8188,
+      "rmse_std": 0.0711,
+      "r2_mean": 0.3152,
+      "r2_std": 0.1195
+    },
+    {
+      "model": "svr",
+      "mae_mean": 0.6334,
+      "mae_std": 0.1653,
+      "rmse_mean": 0.7959,
+      "rmse_std": 0.1763,
+      "r2_mean": 0.3306,
+      "r2_std": 0.273
+    }
+  ],
+  "classification": [
+    {
+      "model": "hybrid_stacking",
+      "balanced_accuracy_mean": 0.553,
+      "balanced_accuracy_std": 0.0804,
+      "macro_f1_mean": 0.5315,
+      "macro_f1_std": 0.0739
+    },
+    {
+      "model": "logistic",
+      "balanced_accuracy_mean": 0.5387,
+      "balanced_accuracy_std": 0.0617,
+      "macro_f1_mean": 0.5217,
+      "macro_f1_std": 0.0603
+    },
+    {
+      "model": "random_forest",
+      "balanced_accuracy_mean": 0.5419,
+      "balanced_accuracy_std": 0.0468,
+      "macro_f1_mean": 0.529,
+      "macro_f1_std": 0.0514
+    },
+    {
+      "model": "svm",
+      "balanced_accuracy_mean": 0.5016,
+      "balanced_accuracy_std": 0.0902,
+      "macro_f1_mean": 0.479,
+      "macro_f1_std": 0.0969
+    }
+  ]
+}

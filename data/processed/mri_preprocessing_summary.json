@@ -1,0 +1,104 @@
+{
+  "sets": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "expected_participants": 536,
+  "images_found": 536,
+  "unique_image_ids": 536,
+  "real_roi_masks": [
+    "left_AG",
+    "left_IFG",
+    "left_IPS",
+    "left_MTG",
+    "left_hipp",
+    "right_IPS",
+    "right_hipp"
+  ],
+  "reference_shape": [
+    113,
+    137,
+    113
+  ],
+  "reference_affine": [
+    [
+      -1.5,
+      0.0,
+      0.0,
+      84.0
+    ],
+    [
+      0.0,
+      1.5,
+      0.0,
+      -120.0
+    ],
+    [
+      0.0,
+      0.0,
+      1.5,
+      -72.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "all_geometry_matches": true,
+  "all_values_finite": true,
+  "total_nan_count": 0,
+  "total_negative_count": 0,
+  "missing_images": [],
+  "unexpected_images": [],
+  "duplicate_ids": [],
+  "roi_reproduction": {
+    "left_AG": {
+      "n": 536,
+      "correlation": 0.9999999986596686,
+      "max_absolute_error": 5.012559890771318e-06,
+      "mean_absolute_error": 2.5516680461263925e-06
+    },
+    "left_hipp": {
+      "n": 536,
+      "correlation": 0.9999999973221361,
+      "max_absolute_error": 5.0151157379163536e-06,
+      "mean_absolute_error": 2.525946720323517e-06
+    },
+    "left_IFG": {
+      "n": 536,
+      "correlation": 0.9999999981457655,
+      "max_absolute_error": 5.010890960666092e-06,
+      "mean_absolute_error": 2.4706356561008912e-06
+    },
+    "left_IPS": {
+      "n": 536,
+      "correlation": 0.99999999888668,
+      "max_absolute_error": 5.014505386369272e-06,
+      "mean_absolute_error": 2.584345572029556e-06
+    },
+    "left_MTG": {
+      "n": 536,
+      "correlation": 0.9999999983890178,
+      "max_absolute_error": 4.984369277927225e-06,
+      "mean_absolute_error": 2.445138390384731e-06
+    },
+    "right_hipp": {
+      "n": 536,
+      "correlation": 0.9999999973664219,
+      "max_absolute_error": 4.998769760122812e-06,
+      "mean_absolute_error": 2.284273816579581e-06
+    },
+    "right_IPS": {
+      "n": 536,
+      "correlation": 0.99999999903341,
+      "max_absolute_error": 5.008716583265738e-06,
+      "mean_absolute_error": 2.432235746241013e-06
+    }
+  }
+}
