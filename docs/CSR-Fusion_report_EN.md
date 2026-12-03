@@ -390,17 +390,16 @@ In this study, the CSR-Fusion framework was proposed to measure the contribution
 2. Wolpert, D. H. (1992). Stacked generalization. *Neural Networks*, 5(2), 241–259.
 3. Breiman, L. (1996). Stacked regressions. *Machine Learning*, 24(1), 49–64.
 4. Friedman, J. H. (2001). Greedy function approximation: A gradient boosting machine. *Annals of Statistics*, 29(5), 1189–1232.
-5. Copas, J. B. (1983). Regression, prediction and shrinkage. *Journal of the Royal Statistical Society: Series B*, 45(3), 311–354.
+5. Copas, J. B. (1983). Regression, prediction and shrinkage. *Journal of the Royal Statistical Society: Series B*, 45(3), 311–335.
 6. Viesel-Nordmeyer, N., & Prado, J. (2023). Arithmetic skills are associated with left fronto-temporal gray matter volume in 536 children and adolescents. *npj Science of Learning*, 8. https://doi.org/10.1038/s41539-023-00201-x
 7. Chernozhukov, V., Chetverikov, D., Demirer, M., Duflo, E., Hansen, C., Newey, W., & Robins, J. (2018). Double/debiased machine learning for treatment and structural parameters. *The Econometrics Journal*, 21(1), C1–C68.
 8. Krueger, D., Caballero, E., Jacobsen, J.-H., Zhang, A., Binas, J., Zhang, D., Le Priol, R., & Courville, A. (2021). Out-of-distribution generalization via risk extrapolation (REx). *Proceedings of the 38th International Conference on Machine Learning (ICML)*.
-9. From brain to education through machine learning: Predicting literacy and numeracy skills from neuroimaging data. (2024). *Imaging Neuroscience*. https://doi.org/10.1162/imag_a_00219
+9. Nakai, T., Tirou, C., & Prado, J. (2024). From brain to education through machine learning: Predicting literacy and numeracy skills from neuroimaging data. *Imaging Neuroscience*, 2, 1–24. https://doi.org/10.1162/imag_a_00219
 10. Sagawa, S., Koh, P. W., Hashimoto, T. B., & Liang, P. (2020). Distributionally robust neural networks for group shifts. *International Conference on Learning Representations (ICLR)*.
 11. Cawley, G. C., & Talbot, N. L. C. (2010). On over-fitting in model selection and subsequent selection bias in performance evaluation. *Journal of Machine Learning Research*, 11, 2079–2107.
 12. DerSimonian, R., & Laird, N. (1986). Meta-analysis in clinical trials. *Controlled Clinical Trials*, 7(3), 177–188.
 13. Fortin, J.-P., Cullen, N., Sheline, Y. I., Taylor, W. D., Aselcioglu, I., Cook, P. A., … Shinohara, R. T. (2018). Harmonization of cortical thickness measurements across scanners and sites. *NeuroImage*, 167, 104–120.
 
-> **Note:** The author list of reference 9 was not verified in this work and should be added from the DOI before submission. The other references should also be checked before submission.
 
 ## Appendix A. Reproducibility
 
