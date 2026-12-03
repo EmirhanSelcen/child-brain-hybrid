@@ -24,6 +24,7 @@ TEXT = {
     "tr": {
         "folder": "figures",
         "models": ["Sadece MRI", "Stacking (baseline)", "Early fusion", "Sadece biliş", "Artık füzyonu (α=1)", "CSR-Fusion", "CSR-Fusion + α(yaş)"],
+        "set": "Set",
         "fig1_y": "Dışarıda tutulan sette R²",
         "fig1_title": "Şekil 1. Her veri seti için tahmin başarısı (çizgi = 6 setin ortalaması)",
         "held_out": "Set {} dışarıda",
@@ -43,6 +44,7 @@ TEXT = {
     "en": {
         "folder": "figures_en",
         "models": ["MRI only", "Stacking (baseline)", "Early fusion", "Cognition only", "Residual fusion (α=1)", "CSR-Fusion", "CSR-Fusion + α(age)"],
+        "set": "Set",
         "fig1_y": "R² in the held-out set",
         "fig1_title": "Figure 1. Prediction performance per held-out cohort (bar = mean of 6 cohorts)",
         "held_out": "Set {} held out",
@@ -60,7 +62,15 @@ TEXT = {
         "fig4_title": "Figure 4. Per-cohort contribution of the MRI correction and random-effects meta-analysis",
     },
 }
-TEXT["paper"] = {**TEXT["en"], "folder": "figures_paper", **{k: "" for k in TEXT["en"] if k.endswith("_title")}}
+# The paper calls the six datasets "cohorts".
+TEXT["paper"] = {
+    **TEXT["en"],
+    **{k: "" for k in TEXT["en"] if k.endswith("_title")},
+    "folder": "figures_paper",
+    "set": "Cohort",
+    "fig1_y": "R² in the held-out cohort",
+    "held_out": "Cohort {} held out",
+}
 SET_COLORS = ["#0072B2", "#E69F00", "#009E73", "#CC79A7", "#56B4E9", "#D55E00"]
 INK, MUTED, ACCENT = "#1f2328", "#8c959f", "#0072B2"
 
@@ -87,7 +97,7 @@ def per_set_r2(metrics: pd.DataFrame, text: dict, folder) -> None:
         jitter = np.linspace(-0.18, 0.18, len(sets))
         for j, set_id in enumerate(sets):
             ax.scatter(i + jitter[j], rows.loc[set_id, "r2"], s=22, color=SET_COLORS[j], zorder=3,
-                       label=f"Set {set_id}" if i == 0 else None)
+                       label=f"{text['set']} {set_id}" if i == 0 else None)
         ax.hlines(rows["r2"].mean(), i - 0.28, i + 0.28, color=INK, lw=2, zorder=4)
     ax.axhline(0, color=MUTED, lw=0.8, ls="--")
     ax.set_xticks(range(len(MODEL_KEYS)), text["models"], rotation=25, ha="right")
@@ -142,7 +152,7 @@ def forest(report: dict, text: dict, folder) -> None:
     for ax, (key, title) in zip(axes, panels):
         comparison = report["comparisons"][key]
         per_set = comparison["delta_r2_per_set"]
-        labels = [f"Set {s}" for s in per_set] + [text["pooled"]]
+        labels = [f"{text['set']} {s}" for s in per_set] + [text["pooled"]]
         values = list(per_set.values()) + [comparison["meta_random_effects_delta_r2"]]
         y = np.arange(len(labels))[::-1]
         ax.scatter(values[:-1], y[:-1], color=SET_COLORS[: len(per_set)], s=30, zorder=3)

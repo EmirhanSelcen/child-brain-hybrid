@@ -3,6 +3,8 @@
 **Authors:** Fatih Çatalçam¹, Emirhan Selçen¹, İrem Kılıçtaş¹
 ¹ Department of Computer Engineering, Istanbul Arel University, Istanbul, Türkiye
 **Corresponding author:** Fatih Çatalçam
+**Code:** https://github.com/EmirhanSelcen/child-brain-hybrid
+**Dataset:** https://doi.org/10.5281/zenodo.7866555
 
 ## Abstract
 
@@ -36,9 +38,9 @@ To our knowledge, based on a bounded literature search, no study has combined th
 
 ## 3. Materials and methods
 
-### 3.1 Data
+### 3.1 Data and features
 
-We used the open dataset of Viesel-Nordmeyer and Prado [3] (Zenodo record 7866555, CC BY 4.0), which pools 536 children and adolescents aged 7.5–15 years from six independent cohorts (Table 1). The target was `ZArithmetic`, a standardized arithmetic score that the data provider z-scored **within each cohort**. Models can therefore learn individual differences within cohorts, not level differences between them.
+We used the open dataset of Viesel-Nordmeyer and Prado [3] (Zenodo, https://doi.org/10.5281/zenodo.7866555, CC BY 4.0), which pools 536 children and adolescents aged 7.5–15 years from six independent cohorts (Table 1). The target was the standardized arithmetic score, which the data provider z-scored **within each cohort**. Models can therefore learn individual differences within cohorts, not level differences between them.
 
 Cognitive and demographic predictors were age, sex and four standardized scores: reading, symbolic number comparison, non-verbal reasoning (matrices) and vocabulary. An ADHD indicator is distributed with the data but is coded "yes" for every participant in Cohorts 1 and 2, so it partly encodes cohort and country; it was excluded from the primary analysis and examined in an ablation.
 
@@ -53,11 +55,9 @@ Cognitive and demographic predictors were age, sex and four standardized scores:
 | 5 | 56 | USA | CMAT | 11.2 | 0.84 |
 | 6 | 68 | USA | WJ-III | 10.3 | 0.40 |
 
-### 3.2 Image quality control and features
-
 All 536 grey-matter images (segmented and MNI-normalized by the data provider) passed our quality control: identical geometry (113 × 137 × 113 voxels, 1.5 mm isotropic, same affine), finite intensities, matching participant identifiers and no missing or duplicate scans. We extracted the mean grey-matter value within the seven a priori regions of interest released with the data: left angular gyrus, left hippocampus, left inferior frontal gyrus (IFG), left intraparietal sulcus (IPS), left middle temporal gyrus (MTG), right hippocampus and right IPS. The extracted values correlated at r = 1.000 with the published values for all seven regions, and they were used in all models together with total intracranial volume (TIV).
 
-### 3.3 CSR-Fusion
+### 3.2 CSR-Fusion and nested validation
 
 For a child with cognitive features x_c and MRI features x_m, CSR-Fusion predicts
 
@@ -85,17 +85,13 @@ J(α) = mean_j D_j(α) + λ · mean_j max(D_j(α), 0),    λ = 1                
 
 The first term rewards average gains; the second penalizes cohorts in which the correction is harmful. Because J(0) = 0, the method returns α = 0, the cognition-only model, when no weight yields a consistent gain. Using relative rather than absolute error removes differences in intrinsic difficulty between cohorts. Ties are broken towards the smaller α.
 
-### 3.4 Nested validation
+**Nested validation.** Cohort membership was used only to define folds and was never a predictor. The **outer loop** holds out each of the six cohorts in turn for evaluation. Within the five training cohorts, an **inner loop** holds out each cohort j to compute D_j(α). The residual targets used to train f_m in the inner loop are produced by an **inner-inner** leave-one-cohort-out loop over the remaining four cohorts, so that no cohort contributes labels to residuals evaluated on it. All scalers, residualization coefficients, model parameters and α were estimated within the corresponding training data only; the outer held-out cohort entered no fitting step. Avoiding such selection effects is essential for unbiased error estimates [19, 20].
 
-Cohort membership was used only to define folds and was never a predictor. The **outer loop** holds out each of the six cohorts in turn for evaluation. Within the five training cohorts, an **inner loop** holds out each cohort j to compute D_j(α). The residual targets used to train f_m in the inner loop are produced by an **inner-inner** leave-one-cohort-out loop over the remaining four cohorts, so that no cohort contributes labels to residuals evaluated on it. All scalers, residualization coefficients, model parameters and α were estimated within the corresponding training data only; the outer held-out cohort entered no fitting step. Avoiding such selection effects is essential for unbiased error estimates [19, 20].
+### 3.3 Comparators and statistical analysis
 
-### 3.5 Comparators
+We compared CSR-Fusion with: a dummy model predicting 0 (the cohort mean); the cognition-only model f_c; an MRI-only model (ridge and Random Forest average on the seven volumes and TIV); early fusion of all cognitive and MRI features in the same learner; a stacking ensemble (ridge, RBF support vector regression and Random Forest combined by a cross-validated ridge meta-learner, including the ADHD indicator); residual fusion with α = 1; and three alternative calibration objectives: mean only (λ = 0), a variance penalty in the spirit of risk extrapolation [16] (mean D + λ·SD(D)), and an RMSE-based objective (mean RMSE + λ·SD(RMSE)). As an exploratory extension, **CSR + α(age)** lets the weight vary with age, α = clip(a + b·(age − 11)/2, 0, 1), with (a, b) chosen by the same objective. An oracle that chooses α on the held-out cohort itself is reported only as an upper-bound diagnostic.
 
-We compared CSR-Fusion with: a dummy model predicting 0 (the cohort mean); the cognition-only model f_c; an MRI-only model (ridge and Random Forest average on the seven volumes and TIV); early fusion of all cognitive and MRI features in the same learner; the stacking ensemble used earlier in this project (ridge, RBF support vector regression and Random Forest combined by a cross-validated ridge meta-learner, including the ADHD indicator); residual fusion with α = 1; and three alternative calibration objectives: mean only (λ = 0), a variance penalty in the spirit of risk extrapolation [16] (mean D + λ·SD(D)), and the objective proposed at the start of the project (mean RMSE + λ·SD(RMSE)). As an exploratory extension, **CSR + α(age)** lets the weight vary with age, α = clip(a + b·(age − 11)/2, 0, 1), with (a, b) chosen by the same objective. An oracle that chooses α on the held-out cohort itself is reported only as an upper-bound diagnostic.
-
-### 3.6 Statistical analysis
-
-For each held-out cohort we computed MAE, RMSE and R², and we summarize the mean, the standard deviation and the worst cohort. The incremental value of MRI was assessed in four ways. (i) A **conditional permutation test** permuted the MRI block (volumes and their residualization covariates) within cohorts, kept cognitive features and labels fixed, and reran the full nested pipeline 1000 times; the statistic was the mean ΔR² against the cognition-only model. (ii) A **cohort-cluster bootstrap** (2000 replicates, resampling cohorts and then children) gave 95% confidence intervals for the mean ΔR². (iii) A **random-effects meta-analysis** pooled per-cohort ΔR² with the DerSimonian–Laird estimator [21] using within-cohort bootstrap variances. (iv) An **equivalence test** (TOST) asked whether the 90% bootstrap interval lay within ±0.01 ΔR². With six cohorts a Wilcoxon signed-rank test cannot reach p < 0.031, so it was not interpreted alone.
+For each held-out cohort we computed MAE, RMSE and R², and we summarize the mean, the standard deviation and the worst cohort. The incremental value of MRI was assessed in four ways. (i) A **conditional permutation test** permuted the MRI block (volumes and their residualization covariates) within cohorts, kept cognitive features and labels fixed, and reran the full nested pipeline 1000 times; the statistic was the mean ΔR² against the cognition-only model. (ii) A **cohort-cluster bootstrap** (2000 replicates, resampling cohorts and then children) gave 95% confidence intervals for the mean ΔR². (iii) A **random-effects meta-analysis** pooled per-cohort ΔR² with the DerSimonian–Laird estimator [21] using within-cohort bootstrap variances; a cohort in which both compared models made identical predictions has zero variance and was excluded. (iv) An **equivalence test** (TOST) asked whether the 90% bootstrap interval lay within ±0.01 ΔR². With six cohorts a Wilcoxon signed-rank test cannot reach p < 0.031, so it was not interpreted alone.
 
 Two negative controls were run: the whole analysis with the target permuted within cohorts (leakage check), and CSR-Fusion with the seven volumes replaced by Gaussian noise (100 repetitions). Ablations replaced the second-stage ridge by a Random Forest, skipped MRI residualization, added the ADHD indicator, removed number comparison (which may overlap with arithmetic) and set λ to 0.5 and 2.
 
@@ -103,11 +99,7 @@ The primary model, objective, grids, comparators and ablations were fixed in cod
 
 ## 4. Results
 
-### 4.1 Sanity checks
-
-With the target permuted within cohorts, all models had a mean R² between −0.027 and 0.015, and CSR-Fusion selected α = 0 in every outer fold, indicating no leakage from the held-out cohort. With Gaussian noise in place of the regional volumes, CSR-Fusion changed R² by −0.0008 on average (range −0.008 to 0.006 over 100 repetitions) and selected α = 0 in 67% of outer folds.
-
-### 4.2 Cognition carries almost all predictive power
+Two sanity checks preceded the main analysis. With the target permuted within cohorts, all models had a mean R² between −0.027 and 0.015, and CSR-Fusion selected α = 0 in every outer fold, indicating no leakage from the held-out cohort. With Gaussian noise in place of the regional volumes, CSR-Fusion changed R² by −0.0008 on average (range −0.008 to 0.006 over 100 repetitions) and selected α = 0 in 67% of outer folds.
 
 Table 2 summarizes out-of-cohort performance, and Fig. 1 shows each cohort. The cognition-only model reached a mean R² of 0.335 and was the most stable model, with the best worst-cohort R² (0.215). The MRI-only model reached 0.093 on average but varied from R² = 0.440 in Cohort 5 to −0.196 in Cohort 1. The stacking ensemble had the highest mean R² (0.354) but also the largest variability across cohorts (SD 0.188) and a worst-cohort R² of 0.128; its gains were concentrated in Cohorts 3 and 5. CSR-Fusion reached 0.330, slightly below the cognition-only model; the difference came almost entirely from Cohort 1 (ΔR² = −0.043), while the other cohorts changed by 0 to +0.005.
 
@@ -119,12 +111,12 @@ Table 2 summarizes out-of-cohort performance, and Fig. 1 shows each cohort. The 
 | MRI only | 0.760 | 0.939 | 0.093 | 0.218 | −0.196 |
 | Cognition only | 0.662 | 0.807 | 0.335 | 0.104 | **0.215** |
 | Early fusion | 0.659 | 0.804 | 0.337 | 0.142 | 0.134 |
-| Stacking (previous baseline) | **0.648** | **0.790** | **0.354** | 0.188 | 0.128 |
+| Stacking ensemble | **0.648** | **0.790** | **0.354** | 0.188 | 0.128 |
 | Residual fusion (α = 1) | 0.664 | 0.807 | 0.334 | 0.130 | 0.144 |
 | **CSR-Fusion** | 0.665 | 0.810 | 0.330 | 0.116 | 0.171 |
 | CSR, mean only (λ = 0) | 0.664 | 0.808 | 0.333 | 0.120 | 0.165 |
 | CSR, variance penalty | 0.664 | 0.809 | 0.331 | 0.110 | 0.193 |
-| CSR, initial objective | 0.665 | 0.810 | 0.329 | 0.113 | 0.180 |
+| CSR, RMSE-based objective | 0.665 | 0.810 | 0.329 | 0.113 | 0.180 |
 | CSR + α(age) | 0.659 | 0.803 | 0.342 | 0.112 | 0.201 |
 | *Oracle α (upper bound)* | *0.657* | *0.799* | *0.348* | *0.110* | *0.215* |
 
@@ -132,9 +124,7 @@ Table 2 summarizes out-of-cohort performance, and Fig. 1 shows each cohort. The 
 
 **Fig. 1** Out-of-cohort R² of selected models. Each dot is one held-out cohort; horizontal bars show the mean over the six cohorts. Cognitive measures alone are the most stable; MRI-based models lose most in Cohort 1, the youngest cohort.
 
-### 4.3 MRI stability does not transfer across cohorts
-
-The calibration step explains the result (Table 3, Fig. 2). When Cohort 1 was held out, the five training cohorts consistently favoured the MRI correction, and the inner objective reached its minimum at α = 0.69 (J ≈ −0.024). In Cohort 1 itself, however, the best weight in hindsight was 0: the correction only harmed prediction. The opposite occurred for Cohorts 2 and 5, where the oracle weight was 1 but CSR-Fusion selected 0.08 and 0. Stability-based objectives consistently selected smaller weights than the mean-only objective, but not small enough to prevent the error in Cohort 1. In the age-dependent extension the slope b was positive in every fold (0.30–0.50): the inner loop always preferred to rely more on MRI in older children.
+The calibration step explains why CSR-Fusion did not improve on cognition alone (Table 3, Fig. 2). When Cohort 1 was held out, the five training cohorts consistently favoured the MRI correction, and the inner objective reached its minimum at α = 0.69 (J ≈ −0.024). In Cohort 1 itself, however, the best weight in hindsight was 0: the correction only harmed prediction. The opposite occurred for Cohorts 2 and 5, where the oracle weight was 1 but CSR-Fusion selected 0.08 and 0. Stability-based objectives consistently selected smaller weights than the mean-only objective, but not small enough to prevent the error in Cohort 1. In the age-dependent extension the slope b was positive in every fold (0.30–0.50): the inner loop always preferred to rely more on MRI in older children.
 
 **Table 3.** Weight selected in each outer fold (CSR + α(age): intercept a ; age slope b)
 
@@ -143,15 +133,13 @@ The calibration step explains the result (Table 3, Fig. 2). When Cohort 1 was he
 | CSR-Fusion | 0.69 | 0.08 | 0.12 | 0.24 | 0.00 | 0.34 |
 | CSR, mean only | 0.77 | 0.32 | 0.35 | 0.40 | 0.23 | 0.56 |
 | CSR, variance penalty | 0.39 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
-| CSR, initial objective | 0.57 | 0.00 | 0.01 | 0.00 | 0.00 | 0.00 |
+| CSR, RMSE-based objective | 0.57 | 0.00 | 0.01 | 0.00 | 0.00 | 0.00 |
 | CSR + α(age) | 0.70 ; 0.30 | 0.45 ; 0.30 | 0.70 ; 0.50 | 0.70 ; 0.50 | 0.60 ; 0.45 | 0.70 ; 0.50 |
 | *Oracle α* | *0.00* | *1.00* | *0.85* | *0.28* | *1.00* | *0.57* |
 
 ![Figure 2](../reports/csr_fusion/figures_paper/fig2_alpha_objective.png)
 
 **Fig. 2** Inner objective J(α) for each outer fold; dots mark the selected weight. When Cohort 1 is held out, the training cohorts favour a large MRI weight (α = 0.69), although the correction is harmful in Cohort 1 itself.
-
-### 4.4 No reliable increment from MRI
 
 Table 4 and Figs. 3 and 4 report the inferential tests. Adding the full MRI correction changed R² by −0.001 on average, with a bootstrap interval from −0.043 to 0.031 and a pooled random-effects estimate of 0.007 (95% CI −0.017 to 0.031). In the permutation test the observed value lay above the null mean of −0.0105, which reflects the cost of adding an uninformative correction, but it was not significant (p = 0.116). For CSR-Fusion the observed ΔR² was −0.005 against a null mean of −0.0006 (p = 0.981). None of the comparisons was equivalent to zero within ±0.01, except that CSR-Fusion and its mean-only variant were equivalent to each other. The age-dependent weight improved on CSR-Fusion by 0.012 on average (four of six cohorts; 95% CI −0.003 to 0.029) and reduced the loss in Cohort 1 from −0.043 to −0.013.
 
@@ -177,8 +165,6 @@ Table 4 and Figs. 3 and 4 report the inferential tests. Adding the full MRI corr
 
 **Fig. 4** Null distributions of the mean ΔR² when the MRI block is permuted within cohorts (1000 permutations); the vertical line marks the observed value.
 
-### 4.5 Ablations
-
 No ablation changed the conclusions (Table 5). With a Random Forest as the second stage, residual fusion with α = 1 reached R² = 0.353, but CSR-Fusion fell to 0.317 because it selected α = 1 when Cohort 1 was held out. Skipping residualization lowered performance. Adding the ADHD indicator raised the cognition-only model to 0.346, which accounts for part of the advantage of the stacking ensemble. Removing number comparison lowered all models by about 0.012 without changing the contribution of MRI, and results were insensitive to λ.
 
 **Table 5.** Ablations (each row reruns the cognition-only model and CSR-Fusion with the stated change)
@@ -195,29 +181,17 @@ No ablation changed the conclusions (Table 5). With a Random Forest as the secon
 
 ## 5. Discussion
 
-### 5.1 Principal findings
-
 In six cohorts of children and adolescents, four short cognitive tests and age explained about a third of the variance in arithmetic achievement in unseen cohorts, and seven regional grey-matter volumes added no reliable increment. This does not contradict the association reported by Viesel-Nordmeyer and Prado in the same data [3]: a statistically robust partial association can be too small to improve out-of-cohort prediction. With in-sample partial correlations of about 0.11 for the left IFG and MTG, the attainable increment is roughly 0.11² × (1 − 0.35) ≈ 0.008, close to the meta-analytic estimate and well below what six cohorts can distinguish from zero.
-
-### 5.2 Why calibration across cohorts failed
 
 CSR-Fusion assumes that an MRI correction which is stable across the training cohorts will also help in a new cohort. Our results show where this assumption breaks. Cohort 1 is the youngest cohort, it is French, and all its children are coded ADHD = "yes"; when it was held out, the other cohorts agreed that MRI helped, and the method trusted them. A single global weight cannot anticipate a harm that is specific to an unlabelled target cohort. Robust objectives such as group distributionally robust optimization [15] and risk extrapolation [16] share this limitation: they protect against mixtures of the groups seen in training, not against a group that differs in an unseen way. The stability penalty did shrink the selected weights, but it was statistically equivalent to the mean-only criterion, so its benefit could not be demonstrated here.
 
-### 5.3 Age as a candidate moderator
-
 The age-dependent weight consistently assigned more trust to MRI in older children and halved the loss in the youngest cohort. This is compatible with evidence that brain–cognition relations can change with age [18] and with developmental accounts of arithmetic [1, 2]. However, the idea emerged from an exploratory pilot on the same data, its gains were not statistically reliable, and age is confounded with cohort, country and test in this sample. It should be treated as a hypothesis to be tested within cohorts and in independent data.
-
-### 5.4 Implications for hybrid models
 
 The stacking ensemble achieved the best average accuracy but the worst behaviour in the most different cohort, partly because it used an indicator that encodes cohort membership. For educational neuroscience, where models are meant to be applied to new schools and populations, we recommend reporting the worst-cohort performance and the increment over a cognition-only model alongside average accuracy, using leave-one-cohort-out validation. A numerical comparison with the hybrid classifier of Ataş [5] was not possible, because that study classified a differently defined achievement outcome, so the accuracy figures are not directly comparable.
 
-### 5.5 Limitations
+This study has several limitations. Only six cohorts were available, which limits both the calibration step and inference across cohorts. The target was z-scored within each cohort by the data provider, so absolute R² values must be interpreted with care. Cohort, age, country, arithmetic test and ADHD coding are confounded. Only seven a priori regions were analysed; voxel-wise or network features might behave differently, although such models have been studied on overlapping data [6, 7]. The data are cross-sectional, and no image-level check for participants appearing in more than one cohort was performed. Finally, although the analysis plan was fixed in code before it was run, the data had been examined in a pilot, so the findings are exploratory.
 
-Only six cohorts were available, which limits both the calibration step and inference across cohorts. The target was z-scored within each cohort by the data provider, so absolute R² values must be interpreted with care. Cohort, age, country, arithmetic test and ADHD coding are confounded. Only seven a priori regions were analysed; voxel-wise or network features might behave differently, although such models have been studied on overlapping data [6, 7]. The data are cross-sectional, and no image-level check for participants appearing in more than one cohort was possible on the analysis machine. Finally, although the analysis plan was fixed in code before it was run, the data had been examined in a pilot, so the findings are exploratory. One correction was made after the first run: a cohort with zero variance was excluded from the meta-analysis.
-
-### 5.6 Future work
-
-Three steps follow directly: testing the age-dependent weight in an independent pediatric cohort with a preregistered plan; testing the age effect within cohorts to separate development from site; and applying harmonization [17] inside the validation folds to examine whether it makes cohorts more exchangeable.
+Three steps follow directly for future work: testing the age-dependent weight in an independent pediatric cohort with a preregistered plan; testing the age effect within cohorts to separate development from site; and applying harmonization [17] inside the validation folds to examine whether it makes cohorts more exchangeable.
 
 ## 6. Conclusion
 
@@ -231,7 +205,7 @@ CSR-Fusion offers a transparent way to ask how much, and how consistently, a bra
 
 **Ethics approval and consent.** This study is a secondary analysis of publicly available, de-identified data released under a CC BY 4.0 licence; no new data were collected. Ethics approval and consent procedures of the original studies are described in the original publication [3].
 
-**Data availability.** The data are available on Zenodo (https://zenodo.org/records/7866555); raw images for four cohorts are available on OpenNeuro (ds001486, ds001894, ds002886, ds002424).
+**Data availability.** The data are available on Zenodo (https://doi.org/10.5281/zenodo.7866555); raw images for four cohorts are available on OpenNeuro (ds001486, ds001894, ds002886, ds002424).
 
 **Code availability.** Analysis code, results and figures are available at https://github.com/EmirhanSelcen/child-brain-hybrid.
 

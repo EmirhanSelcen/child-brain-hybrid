@@ -2,7 +2,8 @@
 
 **Yazarlar:** Fatih Çatalçam, Emirhan Selçen, İrem Kılıçtaş
 **Tarih:** Aralık 2026
-**Kod ve veriler:** `src/csr_fusion.py`, `src/plot_csr.py`, `reports/csr_fusion/`
+**Kod:** https://github.com/EmirhanSelcen/child-brain-hybrid
+**Veri seti:** https://doi.org/10.5281/zenodo.7866555
 
 ---
 
@@ -66,7 +67,7 @@ Bu amaçla **CSR-Fusion** (*Cross-Set Stability-Calibrated Residual Fusion*, Ver
 
 ### 2.1 Veri seti
 
-Veri, Viesel-Nordmeyer ve Prado (2023) [6] tarafından Zenodo'da yayımlanan açık veri setidir (kayıt 7866555, CC BY 4.0).
+Veri, Viesel-Nordmeyer ve Prado (2023) [6] tarafından Zenodo'da yayımlanan açık veri setidir (https://doi.org/10.5281/zenodo.7866555, CC BY 4.0). Dört setin ham görüntüleri OpenNeuro'da da bulunmaktadır (ds001486, ds001894, ds002886, ds002424).
 
 - **Örneklem:** 7.5–15 yaş arası **536 çocuk ve ergen**.
 - **Kaynak:** Altı bağımsız araştırmadan birleştirilmiştir; bunlardan dördünün ham görüntüleri OpenNeuro'dadır.
@@ -415,7 +416,7 @@ Bu çalışmada, yapısal MRI'ın aritmetik başarı tahminine bilişsel testler
 
 ## Ek A. Yeniden üretilebilirlik
 
-Tüm sonuçlar sabit bir tohumla (42) aşağıdaki komutlarla yeniden üretilebilir. Python 3.12, sürümler `requirements.txt` dosyasındadır.
+Kod ve sonuçlar https://github.com/EmirhanSelcen/child-brain-hybrid adresindedir. Tüm sonuçlar sabit bir tohumla (42) aşağıdaki komutlarla yeniden üretilebilir. Python 3.12, sürümler `requirements.txt` dosyasındadır.
 
 1. Sızıntı kontrolü (yaklaşık 1 dakika):
 
