@@ -4,7 +4,7 @@
 const fs = require("fs");
 const path = require("path");
 const {
-  AlignmentType, BorderStyle, Document, Footer, HeadingLevel, ImageRun, LevelFormat, Packer,
+  AlignmentType, BorderStyle, Document, ExternalHyperlink, Footer, HeadingLevel, ImageRun, LevelFormat, Packer,
   PageBreak, PageNumber, Paragraph, ShadingType, Table, TableCell, TableRow, TextRun, WidthType,
 } = require("docx");
 
@@ -18,13 +18,43 @@ const CONTENT_WIDTH = 11906 - 2 * 1418; // A4 width minus 2.5 cm margins (DXA)
 const BORDER = { style: BorderStyle.SINGLE, size: 4, color: "999999" };
 const PAGE_BREAK_BEFORE = [/^## 1\. (Giriş|Introduction)/, /^## (Kaynaklar|References)/];
 
+// Plain text with URLs turned into clickable links. Trailing punctuation, and a closing
+// parenthesis that is not part of the URL (e.g. "(https://...)"), stay outside the link;
+// balanced parentheses inside DOIs such as "...6080(05)80023-1" are kept.
+function trimUrl(url) {
+  let end = url.length;
+  for (;;) {
+    const tail = url[end - 1];
+    const opens = (url.slice(0, end).match(/\(/g) || []).length;
+    const closes = (url.slice(0, end).match(/\)/g) || []).length;
+    if (/[.,;:]/.test(tail) || (tail === ")" && closes > opens)) end -= 1;
+    else return url.slice(0, end);
+  }
+}
+
+function linked(text, base) {
+  const out = [];
+  let last = 0;
+  for (const match of text.matchAll(/https?:\/\/\S+/g)) {
+    const url = trimUrl(match[0]);
+    if (match.index > last) out.push(new TextRun({ text: text.slice(last, match.index), ...base }));
+    out.push(new ExternalHyperlink({
+      link: url,
+      children: [new TextRun({ text: url, ...base, color: "0563C1", underline: {} })],
+    }));
+    last = match.index + url.length;
+  }
+  if (last < text.length) out.push(new TextRun({ text: text.slice(last), ...base }));
+  return out;
+}
+
 // --- inline markdown: **bold**, *italic*, `code` ---
 function runs(text, base = {}) {
   const out = [];
   const pattern = /(\*\*\*[^*]+\*\*\*|\*\*[^*]+\*\*|\*[^*\s][^*]*\*|`[^`]+`)/g;
   let last = 0;
   for (const match of text.matchAll(pattern)) {
-    if (match.index > last) out.push(new TextRun({ text: text.slice(last, match.index), ...base }));
+    if (match.index > last) out.push(...linked(text.slice(last, match.index), base));
     const token = match[0];
     if (token.startsWith("***")) out.push(new TextRun({ text: token.slice(3, -3), bold: true, italics: true, ...base }));
     else if (token.startsWith("**")) out.push(...runs(token.slice(2, -2), { ...base, bold: true }));
@@ -32,7 +62,7 @@ function runs(text, base = {}) {
     else out.push(...runs(token.slice(1, -1), { ...base, italics: true }));
     last = match.index + token.length;
   }
-  if (last < text.length) out.push(new TextRun({ text: text.slice(last), ...base }));
+  if (last < text.length) out.push(...linked(text.slice(last), base));
   return out;
 }
 

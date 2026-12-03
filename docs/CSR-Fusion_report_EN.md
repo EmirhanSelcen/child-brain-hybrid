@@ -2,7 +2,8 @@
 
 **Authors:** Fatih Çatalçam, Emirhan Selçen, İrem Kılıçtaş
 **Date:** December 2026
-**Code and data:** `src/csr_fusion.py`, `src/plot_csr.py`, `reports/csr_fusion/`
+**Code:** https://github.com/EmirhanSelcen/child-brain-hybrid
+**Dataset:** https://doi.org/10.5281/zenodo.7866555
 
 ---
 
@@ -54,7 +55,7 @@ To answer it, we propose **CSR-Fusion** (*Cross-Set Stability-Calibrated Residua
 
 ### 2.1 Dataset
 
-The data are the open dataset published on Zenodo by Viesel-Nordmeyer and Prado (2023) [6] (record 7866555, CC BY 4.0).
+The data are the open dataset published on Zenodo by Viesel-Nordmeyer and Prado (2023) [6] (https://doi.org/10.5281/zenodo.7866555, CC BY 4.0). Raw images for four of the cohorts are also available on OpenNeuro (ds001486, ds001894, ds002886, ds002424).
 
 - **Sample:** **536 children and adolescents** aged 7.5–15 years.
 - **Source:** pooled from six independent studies; raw images for four of them are available on OpenNeuro.
@@ -403,7 +404,7 @@ In this study, the CSR-Fusion framework was proposed to measure the contribution
 
 ## Appendix A. Reproducibility
 
-All results can be reproduced with a fixed seed (42) using the commands below. Python 3.12; package versions are listed in `requirements.txt`.
+The code and results are available at https://github.com/EmirhanSelcen/child-brain-hybrid. All results can be reproduced with a fixed seed (42) using the commands below. Python 3.12; package versions are listed in `requirements.txt`.
 
 1. Leakage check (about 1 minute):
 
