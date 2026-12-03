@@ -5,10 +5,12 @@ const fs = require("fs");
 const path = require("path");
 const {
   AlignmentType, BorderStyle, Document, ExternalHyperlink, Footer, HeadingLevel, ImageRun, LevelFormat, Packer,
-  PageBreak, PageNumber, Paragraph, ShadingType, Table, TableCell, TableRow, TextRun, WidthType,
+  PageNumber, Paragraph, ShadingType, Table, TableCell, TableRow, TextRun, WidthType,
 } = require("docx");
 
 const [mdPath, outPath] = process.argv.slice(2);
+// --manuscript: 12 pt body text with 1.5 line spacing (submission style) instead of 11 pt, 1.15.
+const MANUSCRIPT = process.argv.includes("--manuscript");
 const baseDir = path.dirname(mdPath);
 const lines = fs.readFileSync(mdPath, "utf8").replace(/\r/g, "").split("\n");
 
@@ -147,7 +149,7 @@ let inHeaderBlock = false; // lines between the title and the first section (aut
 function flushParagraph() {
   if (!paragraphBuffer.length) return;
   const text = paragraphBuffer.join(" ");
-  const tableCaption = /^\*\*(Tablo|Table) \d+\.\*\*/.test(text);
+  const tableCaption = /^\*\*(Tablo|Table) [A-Z]?\d+\.\*\*/.test(text);
   const figureCaption = /^\*\*(Fig\.|Figure|Şekil) \d+\.?\*\*/.test(text);
   children.push(new Paragraph({
     alignment: inHeaderBlock ? AlignmentType.CENTER : AlignmentType.JUSTIFIED,
@@ -198,12 +200,14 @@ for (let i = 0; i < lines.length; i++) {
     flushParagraph();
     const level = heading[1].length;
     inHeaderBlock = level === 1;
-    if (PAGE_BREAK_BEFORE.some((p) => p.test(line))) children.push(new Paragraph({ children: [new PageBreak()] }));
+    // Breaking via the heading itself avoids an empty page when the break would fall at a page end.
+    const pageBreakBefore = PAGE_BREAK_BEFORE.some((p) => p.test(line));
     if (level === 1) {
       children.push(new Paragraph({ heading: HeadingLevel.TITLE, alignment: AlignmentType.CENTER, children: [new TextRun(heading[2])] }));
     } else {
       children.push(new Paragraph({
         heading: level === 2 ? HeadingLevel.HEADING_1 : HeadingLevel.HEADING_2,
+        pageBreakBefore,
         children: runs(heading[2]),
       }));
     }
@@ -267,7 +271,9 @@ const doc = new Document({
   creator: "Fatih Çatalçam",
   title: (lines.find((l) => l.startsWith("# ")) || "# CSR-Fusion").slice(2),
   styles: {
-    default: { document: { run: { font: FONT, size: 22 }, paragraph: { spacing: { line: 276 } } } },
+    default: {
+      document: { run: { font: FONT, size: MANUSCRIPT ? 24 : 22 }, paragraph: { spacing: { line: MANUSCRIPT ? 360 : 276 } } },
+    },
     paragraphStyles: [
       { id: "Title", name: "Title", basedOn: "Normal", next: "Normal", run: { font: FONT, size: 32, bold: true, color: "1F2328" }, paragraph: { spacing: { before: 0, after: 240 }, keepNext: true } },
       { id: "Heading1", name: "Heading 1", basedOn: "Normal", next: "Normal", quickFormat: true, ...headingStyle(28, 360, 160), paragraph: { spacing: { before: 360, after: 160 }, keepNext: true, keepLines: true, outlineLevel: 0 } },
