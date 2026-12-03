@@ -1,8 +1,8 @@
 # Does Structural MRI Add to Cognitive Tests in Predicting Children's Arithmetic Achievement? A Cross-Cohort Evaluation with Stability-Calibrated Residual Fusion
 
 **Authors:** Fatih Çatalçam¹, Emirhan Selçen¹, İrem Kılıçtaş¹
-¹ [Department, University, City, Country — to be completed]
-**Corresponding author:** [Name, e-mail — to be completed]
+¹ Department of Computer Engineering, Istanbul Arel University, Istanbul, Türkiye
+**Corresponding author:** Fatih Çatalçam
 
 ## Abstract
 
@@ -16,7 +16,7 @@ Arithmetic skill is a cornerstone of school achievement, and neuroimaging studie
 
 An association, however, is not the same as useful prediction. Educational neuroscience increasingly asks whether brain measures can predict academic outcomes, and a recent review of machine-learning studies of literacy and numeracy reported large heterogeneity in algorithms, validation schemes and implicated brain circuits [4]. Two questions are rarely answered together. First, do brain measures add predictive information **beyond** cognitive tests that are cheap to administer? Second, does any such gain hold when the model is applied to a **cohort it has never seen**, with a different scanner, country or test battery?
 
-Hybrid machine-learning models are a natural tool for combining brain and behavioural information. Ataş [5], for example, combined clustering, Random Forest, Logistic Regression and ensemble learning on MRI-derived features to classify students' achievement. Hybrid models that simply pool all features, however, do not reveal how much each modality contributes, and if they are validated within a single sample they can overstate how well they generalize.
+Hybrid machine-learning models are a natural tool for combining brain and behavioural information. Ataş [5], for example, combined clustering, Random Forest, Logistic Regression and ensemble learning on MRI-derived features to classify students' achievement. A complementary question is how much each modality contributes on its own, and whether that contribution holds when a model is applied to a cohort that was not used for training.
 
 In this paper we make three contributions:
 
@@ -209,7 +209,7 @@ The age-dependent weight consistently assigned more trust to MRI in older childr
 
 ### 5.4 Implications for hybrid models
 
-The stacking ensemble achieved the best average accuracy but the worst behaviour in the most different cohort, partly because it used an indicator that encodes cohort membership. For educational neuroscience, where models are meant to be applied to new schools and populations, we recommend reporting the worst-cohort performance and the increment over a cognition-only model alongside average accuracy, using leave-one-cohort-out validation. A numerical comparison with the hybrid classifier of Ataş [5] was not possible, because that study classified a different outcome and its validation design could not be assessed from the abstract.
+The stacking ensemble achieved the best average accuracy but the worst behaviour in the most different cohort, partly because it used an indicator that encodes cohort membership. For educational neuroscience, where models are meant to be applied to new schools and populations, we recommend reporting the worst-cohort performance and the increment over a cognition-only model alongside average accuracy, using leave-one-cohort-out validation. A numerical comparison with the hybrid classifier of Ataş [5] was not possible, because that study classified a differently defined achievement outcome, so the accuracy figures are not directly comparable.
 
 ### 5.5 Limitations
 
@@ -225,17 +225,17 @@ CSR-Fusion offers a transparent way to ask how much, and how consistently, a bra
 
 ## Declarations
 
-**Funding.** [To be completed by the authors.]
+**Funding.** This research received no specific grant from any funding agency in the public, commercial or not-for-profit sectors.
 
-**Competing interests.** [To be confirmed by the authors.]
+**Competing interests.** The authors declare no competing interests.
 
 **Ethics approval and consent.** This study is a secondary analysis of publicly available, de-identified data released under a CC BY 4.0 licence; no new data were collected. Ethics approval and consent procedures of the original studies are described in the original publication [3].
 
 **Data availability.** The data are available on Zenodo (https://zenodo.org/records/7866555); raw images for four cohorts are available on OpenNeuro (ds001486, ds001894, ds002886, ds002424).
 
-**Code availability.** Analysis code, results and figures are available at https://github.com/EmirhanSelcen/child-brain-hybrid (branch `fatih/csr-fusion`).
+**Code availability.** Analysis code, results and figures are available at https://github.com/EmirhanSelcen/child-brain-hybrid.
 
-**Author contributions.** [To be completed by the authors.]
+**Author contributions.** Emirhan Selçen: data curation, image quality control and feature extraction, baseline models. Fatih Çatalçam: conceptualization of CSR-Fusion, methodology, software, formal analysis, visualization, writing – original draft. İrem Kılıçtaş: investigation (literature review), writing – review and editing. All authors reviewed and approved the final manuscript.
 
 ## References
 
