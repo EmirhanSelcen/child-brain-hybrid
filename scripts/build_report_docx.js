@@ -47,8 +47,9 @@ function image(relPath) {
   const scale = Math.min(1, maxWidth / width);
   return new Paragraph({
     alignment: AlignmentType.CENTER,
-    spacing: { before: 120, after: 200 },
+    spacing: { before: 120, after: 120 },
     keepLines: true,
+    keepNext: true, // a figure caption, if any, follows on the same page
     children: [new ImageRun({ type: "png", data: buffer, transformation: { width: Math.round(width * scale), height: Math.round(height * scale) } })],
   });
 }
@@ -111,16 +112,18 @@ const children = [];
 let numberedInstance = 0;
 let inNumbered = false;
 let paragraphBuffer = [];
+let inHeaderBlock = false; // lines between the title and the first section (authors, affiliations) are centred
 
 function flushParagraph() {
   if (!paragraphBuffer.length) return;
   const text = paragraphBuffer.join(" ");
-  const caption = /^\*\*(Tablo|Table) \d+\.\*\*/.test(text);
+  const tableCaption = /^\*\*(Tablo|Table) \d+\.\*\*/.test(text);
+  const figureCaption = /^\*\*(Fig\.|Figure|Şekil) \d+\.?\*\*/.test(text);
   children.push(new Paragraph({
-    alignment: AlignmentType.JUSTIFIED,
-    spacing: { after: caption ? 80 : 140 },
-    keepNext: caption, // keep table captions on the same page as their table
-    children: runs(text),
+    alignment: inHeaderBlock ? AlignmentType.CENTER : AlignmentType.JUSTIFIED,
+    spacing: { after: tableCaption ? 80 : figureCaption ? 240 : inHeaderBlock ? 40 : 140 },
+    keepNext: tableCaption, // keep table captions on the same page as their table
+    children: runs(text, figureCaption ? { size: 19 } : {}),
   }));
   paragraphBuffer = [];
 }
@@ -164,6 +167,7 @@ for (let i = 0; i < lines.length; i++) {
   if (heading) {
     flushParagraph();
     const level = heading[1].length;
+    inHeaderBlock = level === 1;
     if (PAGE_BREAK_BEFORE.some((p) => p.test(line))) children.push(new Paragraph({ children: [new PageBreak()] }));
     if (level === 1) {
       children.push(new Paragraph({ heading: HeadingLevel.TITLE, alignment: AlignmentType.CENTER, children: [new TextRun(heading[2])] }));
@@ -212,10 +216,11 @@ for (let i = 0; i < lines.length; i++) {
     continue;
   }
 
-  // Author/date lines right under the title are centred.
-  if (/^\*\*(Yazarlar|Tarih|Kod ve veriler|Authors|Date|Code and data):\*\*/.test(line)) {
+  // Each line of the header block (authors, affiliations, dates) is its own centred paragraph.
+  if (inHeaderBlock) {
     flushParagraph();
-    children.push(new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 40 }, children: runs(line.replace(/\s+$/, "")) }));
+    paragraphBuffer.push(line.trim());
+    flushParagraph();
     continue;
   }
 

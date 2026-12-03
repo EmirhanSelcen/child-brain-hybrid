@@ -2,6 +2,7 @@
 
     python src/plot_csr.py            # Turkish labels -> figures/
     python src/plot_csr.py --lang en  # English labels -> figures_en/
+    python src/plot_csr.py --lang paper  # English labels, no titles (captions live in the paper) -> figures_paper/
 """
 
 from __future__ import annotations
@@ -59,6 +60,7 @@ TEXT = {
         "fig4_title": "Figure 4. Per-cohort contribution of the MRI correction and random-effects meta-analysis",
     },
 }
+TEXT["paper"] = {**TEXT["en"], "folder": "figures_paper", **{k: "" for k in TEXT["en"] if k.endswith("_title")}}
 SET_COLORS = ["#0072B2", "#E69F00", "#009E73", "#CC79A7", "#56B4E9", "#D55E00"]
 INK, MUTED, ACCENT = "#1f2328", "#8c959f", "#0072B2"
 
@@ -90,7 +92,8 @@ def per_set_r2(metrics: pd.DataFrame, text: dict, folder) -> None:
     ax.axhline(0, color=MUTED, lw=0.8, ls="--")
     ax.set_xticks(range(len(MODEL_KEYS)), text["models"], rotation=25, ha="right")
     ax.set_ylabel(text["fig1_y"])
-    ax.set_title(text["fig1_title"], loc="left", fontsize=10)
+    if text["fig1_title"]:
+        ax.set_title(text["fig1_title"], loc="left", fontsize=10)
     ax.legend(ncol=6, fontsize=8, frameon=False, loc="lower center", bbox_to_anchor=(0.5, -0.52))
     fig.savefig(folder / "fig1_per_set_r2.png")
     plt.close(fig)
@@ -107,7 +110,8 @@ def objective_curves(report: dict, text: dict, folder) -> None:
     ax.axhline(0, color=MUTED, lw=0.8, ls="--")
     ax.set_xlabel(text["fig2_x"])
     ax.set_ylabel(text["fig2_y"])
-    ax.set_title(text["fig2_title"], loc="left", fontsize=10)
+    if text["fig2_title"]:
+        ax.set_title(text["fig2_title"], loc="left", fontsize=10)
     ax.legend(fontsize=8, frameon=False)
     fig.savefig(folder / "fig2_alpha_objective.png")
     plt.close(fig)
@@ -126,7 +130,8 @@ def permutation_null(report: dict, text: dict, folder) -> None:
         )
         ax.set_xlabel(text["fig3_x"])
     axes[0].set_ylabel(text["fig3_y"])
-    fig.suptitle(text["fig3_title"], x=0.01, y=1.08, ha="left", fontsize=10)
+    if text["fig3_title"]:
+        fig.suptitle(text["fig3_title"], x=0.01, y=1.08, ha="left", fontsize=10)
     fig.savefig(folder / "fig3_permutation_null.png")
     plt.close(fig)
 
@@ -147,7 +152,8 @@ def forest(report: dict, text: dict, folder) -> None:
         ax.set_yticks(y, labels)
         ax.set_title(title, fontsize=9, loc="left")
         ax.set_xlabel("ΔR²")
-    fig.suptitle(text["fig4_title"], x=0.01, y=1.04, ha="left", fontsize=10)
+    if text["fig4_title"]:
+        fig.suptitle(text["fig4_title"], x=0.01, y=1.04, ha="left", fontsize=10)
     fig.savefig(folder / "fig4_delta_r2_forest.png")
     plt.close(fig)
 
